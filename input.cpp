@@ -23,9 +23,9 @@ KnapsackInput readInput(int prefix) {
     string base = name.str();
 
     // Input files are stored in the data directory
-    string capacityFile = "data/" + base + "_c.txt";
-    string weightFile = "data/" + base + "_w.txt";
-    string valueFile = "data/" + base + "_v.txt";
+    string capacityFile = "KnapsackTestData/" + base + "_c.txt";
+    string weightFile = "KnapsackTestData/" + base + "_w.txt";
+    string valueFile = "KnapsackTestData/" + base + "_v.txt";
 
     ifstream cFile(capacityFile);
     ifstream wFile(weightFile);
