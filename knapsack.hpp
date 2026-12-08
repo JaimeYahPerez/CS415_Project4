@@ -32,4 +32,7 @@ KnapsackResult memoryDP(const KnapsackInput& input);
 
 // Task 1c
 KnapsackResult hashDP(const KnapsackInput& input, int k);
+
+// This is just for our report!
+KnapsackResult binaryHashDP(const KnapsackInput& input, int k);
 #endif

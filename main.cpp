@@ -71,12 +71,18 @@ int main(int argc, char* argv[]) {
         KnapsackResult traditional = traditionalDP(input);
         KnapsackResult memory = memoryDP(input);
         KnapsackResult hash = hashDP(input, 1000003);
+        KnapsackResult biHash = binaryHashDP(input, 1000003);
 
         displayResult("(1a)", "Traditional Dynamic Programming", traditional);
         cout << endl;
         displayResult("(1b)", "Memory-function Dyanmic Programming", memory);
         cout << endl;
         displayResult("(1c)", "Space-efficient Dynamic Programming", hash);
+        cout << endl;
+        displayResult("Report Only:", "Space-efficient Binary Dynamic Programming", biHash);
+
+
+
 
         
 

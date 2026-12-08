@@ -391,3 +391,163 @@ KnapsackResult hashDP(const KnapsackInput& input, int k) {
 
     return result;
 }
+
+
+// Report: Binary Concatenation Hash DP
+
+
+KnapsackResult binaryHashDP(const KnapsackInput& input, int k) {
+
+    KnapsackResult result;
+
+    int n = static_cast<int>(input.items.size());
+    int W = input.capacity;
+
+    if (k <= 0) {
+        throw invalid_argument("Hash table size must be positive");
+    }
+
+    // Create hash table
+    vector<list<HashNode>> table(k);
+
+    // Calculate number of bits required
+    auto bitCount = [](int number) -> int {
+
+        int bits = 0;
+
+        while (number > 0) {
+            bits++;
+            number >>= 1;
+        }
+
+        return bits;
+    };
+
+    int bn = bitCount(n);
+    int bw = bitCount(W);
+
+    // 1. Binary concatenation hash function
+
+    auto hashFunction = [&](int i, int j) -> int {
+
+        uint64_t key =
+            (1ULL << (bn + bw)) |
+            (static_cast<uint64_t>(i) << bw) |
+            static_cast<uint64_t>(j);
+
+        return static_cast<int>(key % k);
+    };
+
+
+    // 2. Search for existing state
+
+    auto findValue = [&](int i, int j, long long& value) -> bool {
+
+        int bucket = hashFunction(i, j);
+
+        for (const HashNode& node : table[bucket]) {
+
+            result.basicOps++;
+
+            if (node.i == i && node.j == j) {
+
+                value = node.value;
+                return true;
+            }
+        }
+
+        return false;
+    };
+
+    // 3. Insert new state
+    auto insertValue = [&](int i, int j, long long value) {
+
+        int bucket = hashFunction(i, j);
+
+        table[bucket].push_back({i, j, value});
+    };
+    // 4. Memory function
+
+    auto MF = [&](auto&& self, int i, int j) -> long long {
+
+        if (i == 0 || j == 0) {
+            return 0;
+        }
+
+        long long storedValue;
+
+        if (findValue(i, j, storedValue)) {
+            return storedValue;
+        }
+
+        const Item& item = input.items[i - 1];
+
+        result.basicOps++;
+
+        if (item.weight > j) {
+
+            storedValue = self(self, i - 1, j);
+
+        }
+        else {
+
+            long long exclude =
+                self(self, i - 1, j);
+
+            long long include =
+                item.value + self(self, i - 1, j - item.weight);
+
+            result.basicOps++;
+
+            storedValue = max(exclude, include);
+        }
+
+        insertValue(i, j, storedValue);
+
+        return storedValue;
+    };
+
+    // 5. Calculate optimal value
+
+    result.bestValue = MF(MF, n, W);
+
+    // 6. Reconstruct optimal subset
+   
+
+    int remainingCapacity = W;
+
+    for (int i = n; i >= 1; i--) {
+
+        long long current = MF(MF, i, remainingCapacity);
+        long long previous = MF(MF, i - 1, remainingCapacity);
+
+        result.basicOps++;
+
+        if (current != previous) {
+
+            result.selectedItems.push_back(
+                input.items[i - 1].index
+            );
+
+            remainingCapacity -= input.items[i - 1].weight;
+        }
+    }
+
+    reverse(
+        result.selectedItems.begin(),
+        result.selectedItems.end()
+    );
+
+
+    // 7. Calculate space used
+
+    long long storedStates = 0;
+
+    for (const auto& bucket : table) {
+        storedStates += bucket.size();
+    }
+
+    result.spaceTaken = k + storedStates;
+
+    return result;
+}
