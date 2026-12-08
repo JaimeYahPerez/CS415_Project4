@@ -8,6 +8,33 @@
 
 using namespace std;
 
+
+void displayResult(const string task, const string& algorithmName, const KnapsackResult& result) {
+
+    cout << task << " " << algorithmName << " Optimal value: " << result.bestValue << endl;
+    cout << task << " " << algorithmName << " Optimal subset: {";
+
+    for (size_t i = 0; i < result.selectedItems.size(); i++) {
+
+        cout << result.selectedItems[i];
+
+        if (i + 1 < result.selectedItems.size()) {
+            cout << ", ";
+        }
+    }
+
+    cout << "}" << endl;
+
+    cout << task << " " << algorithmName << " Total Basic Ops: " << result.basicOps << endl;
+
+    /*This I'm adding in for our report, let's make sure to comment it
+    out before we turn it in!*/
+        cout << "Space Taken: " << result.spaceTaken << endl;
+
+
+}
+
+
 int main(int argc, char* argv[]) {
 
     if (argc != 2) {
@@ -69,7 +96,6 @@ int main(int argc, char* argv[]) {
 
         cout << "Total number of items = "
             << input.items.size() << endl;
-
         cout << "\nItems:\n";
 
         for (const Item& item : input.items) {
@@ -79,6 +105,33 @@ int main(int argc, char* argv[]) {
                 << endl;
         }
 
+        cout << endl;
+
+        KnapsackResult traditional = traditionalDP(input);
+        KnapsackResult memory = memoryDP(input);
+        KnapsackResult hash = hashDP(input, 1000003);
+        KnapsackResult biHash = binaryHashDP(input, 1000003);
+
+        displayResult("(1a)", "Traditional Dynamic Programming", traditional);
+        cout << endl;
+        displayResult("(1b)", "Memory-function Dyanmic Programming", memory);
+        cout << endl;
+        displayResult("(1c)", "Space-efficient Dynamic Programming", hash);
+        cout << endl;
+        displayResult("Report Only:", "Space-efficient Binary Dynamic Programming", biHash);
+
+
+
+
+        
+
+        /*
+        KnapsackResult traditional = traditionalDP(input);
+        KnapsackResult memory = memoryDP(input);
+
+        displayResult("Task 1a: Traditional DP", traditional);
+        displayResult("Task 1b: Memory DP", memory);
+        */
     }
     catch (const exception& e) {
         cerr << "Error: " << e.what() << endl;
