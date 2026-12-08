@@ -23,4 +23,13 @@ struct KnapsackResult {
     long long spaceTaken = 0;
 };
 
+
+// Task 1a 
+KnapsackResult traditionalDP(const KnapsackInput& input);
+
+// Task 1b
+KnapsackResult memoryDP(const KnapsackInput& input);
+
+// Task 1c
+KnapsackResult hashDP(const KnapsackInput& input, int k);
 #endif
