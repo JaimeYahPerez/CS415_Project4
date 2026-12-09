@@ -8,11 +8,7 @@
 using namespace std;
 
 // Restore max-heap property starting at index i.
-static void siftDown(
-    vector<Item>& heap,
-    size_t i,
-    long long& ops
-) {
+static void siftDown( vector<Item>& heap, size_t i, long long& ops) {
     size_t n = heap.size();
 
     while (true) {
@@ -51,10 +47,7 @@ static void siftDown(
 }
 
 // Build max-heap using bottom-up construction.
-static void buildMaxHeap(
-    vector<Item>& heap,
-    long long& ops
-) {
+static void buildMaxHeap( vector<Item>& heap, long long& ops) {
     // Start at the last internal node.
     for (size_t i = heap.size() / 2; i > 0; --i) {
         siftDown(heap, i - 1, ops);
@@ -62,10 +55,7 @@ static void buildMaxHeap(
 }
 
 // Remove and return the maximum-priority item.
-static Item deleteMax(
-    vector<Item>& heap,
-    long long& ops
-) {
+static Item deleteMax( vector<Item>& heap, long long& ops) {
     // Caller guarantees heap is nonempty.
     Item maximum = heap.front();
     ops++;  // Retrieve maximum item

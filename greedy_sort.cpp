@@ -8,14 +8,7 @@
 using namespace std;
 
 // Merge two sorted parts of the item array.
-static void mergeItems(
-    vector<Item>& items,
-    vector<Item>& temp,
-    int left,
-    int mid,
-    int right,
-    long long& ops
-) {
+static void mergeItems( vector<Item>& items, vector<Item>& temp, int left, int mid, int right, long long& ops) {
     int i = left;
     int j = mid + 1;
     int k = left;
@@ -55,13 +48,7 @@ static void mergeItems(
 }
 
 // Recursive merge sort.
-static void mergeSortItems(
-    vector<Item>& items,
-    vector<Item>& temp,
-    int left,
-    int right,
-    long long& ops
-) {
+static void mergeSortItems( vector<Item>& items, vector<Item>& temp, int left, int right, long long& ops) {
     if (left >= right) {
         return;
     }
