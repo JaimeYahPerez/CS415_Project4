@@ -7,7 +7,7 @@
 
 DistanceAdjustedInput applyDistancePenalty(
     const KnapsackInput& original,
-    const std::vector<LootPosition>& positions,
+    const std::vector<ItemPosition>& positions,
     double lambda
 ) {
     if (!std::isfinite(lambda) || lambda < 0.0) {
@@ -23,7 +23,7 @@ DistanceAdjustedInput applyDistancePenalty(
 
     for (size_t i = 0; i < original.items.size(); ++i) {
         const Item& source = original.items[i];
-        const LootPosition& position = positions[i];
+        const ItemPosition& position = positions[i];
 
         if (position.itemIndex != source.index ||
             !std::isfinite(position.x) || !std::isfinite(position.y)) {

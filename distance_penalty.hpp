@@ -2,7 +2,7 @@
 #define DISTANCE_PENALTY_HPP
 
 #include "knapsack.hpp"
-#include "loot_route.hpp"
+#include "coordinates.hpp"
 
 #include <vector>
 
@@ -16,7 +16,7 @@ struct DistanceAdjustedInput {
 
 DistanceAdjustedInput applyDistancePenalty(
     const KnapsackInput& original,
-    const std::vector<LootPosition>& positions,
+    const std::vector<ItemPosition>& positions,
     double lambda
 );
 

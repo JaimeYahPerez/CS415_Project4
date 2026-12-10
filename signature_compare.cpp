@@ -132,7 +132,7 @@ int main(int argc, char* argv[]) {
         const string coords = argc >= 4 ? argv[3] : defaultCoords.str();
 
         const KnapsackInput original = readInput(prefix);
-        const vector<LootPosition> positions = readLootPositions(coords, original);
+        const vector<ItemPosition> positions = readItemPositions(coords, original);
         const DistanceAdjustedInput adjusted = applyDistancePenalty(original, positions, lambda);
         const int buckets = 1009; // Explicit and consistent for both runs.
 

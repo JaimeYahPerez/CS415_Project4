@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <string>
 #include "input.hpp"
@@ -29,7 +28,7 @@ void displayResult(const string task, const string& algorithmName, const Knapsac
 
     /*This I'm adding in for our report, let's make sure to comment it
     out before we turn it in!*/
-        cout << "Space Taken: " << result.spaceTaken << endl;
+    cout << "Space Taken: " << result.spaceTaken << endl;
 
 
 }
@@ -75,7 +74,7 @@ int main(int argc, char* argv[]) {
         cout << "(2a) Greedy Approach Total Basic Ops: "
             << sortResult.basicOps << endl;
 */
-        // Task 2b output
+// Task 2b output
         cout << "\n(2b) Heap-based Greedy Approach Optimal value: "
             << heapResult.bestValue << endl;
 
@@ -127,7 +126,7 @@ int main(int argc, char* argv[]) {
 
 
 
-        
+
 
         /*
         KnapsackResult traditional = traditionalDP(input);

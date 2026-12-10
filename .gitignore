@@ -1,0 +1,12 @@
+.vs/
+.vscode/
+*.o
+*.exe
+*.obj
+p3
+signature_compare
+__pycache__/
+results/*.csv
+results/*.log
+signature_results/
+museum_signature_results/
