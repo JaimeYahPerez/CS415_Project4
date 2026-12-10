@@ -385,7 +385,6 @@ KnapsackResult hashDP(const KnapsackInput& input, int k) {
 
         storedStates += bucket.size();
     }
-    printf("stored states: %d\n", storedStates);
     // Count buckets + stored nodes
     result.spaceTaken = k + storedStates;
 

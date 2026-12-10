@@ -1,11 +1,11 @@
-// Signature comparison driver for the museum-theft distance experiment.
+// Compare the SAME five knapsack algorithms on original and distance-penalized
+// item values. D_i is always measured from the fixed origin (0,0).
+#include "distance_penalty.hpp"
 #include "input.hpp"
+#include "knapsack.hpp"
 #include "greedy_sort.hpp"
 #include "greedy_heap.hpp"
-#include "loot_route.hpp"
-#include "knapsack.hpp"
 
-#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
@@ -13,215 +13,164 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace std;
 
-static string joined(const vector<int>& values) {
-    ostringstream out;
-    for (size_t i = 0; i < values.size(); ++i) {
-        if (i) out << '|';
-        out << values[i];
+static string joinIndices(const vector<int>& indices) {
+    ostringstream output;
+    for (size_t i = 0; i < indices.size(); ++i) {
+        if (i) output << '|';
+        output << indices[i];
     }
-    return out.str();
+    return output.str();
 }
 
-static double itemDistance(const LootPosition& position) {
-    return hypot(position.x, position.y);
-}
-
-enum class Penalty { Linear, Logarithmic, Squared };
-
-static const char* penaltyName(Penalty penalty) {
-    switch (penalty) {
-        case Penalty::Linear:      return "d";
-        case Penalty::Logarithmic: return "log(d)";
-        case Penalty::Squared:     return "d^2";
-    }
-    return "unknown";
-}
-
-static double distancePenalty(Penalty penalty, double distance) {
-    // A zero-distance item is valid (for example, an exhibit at the entrance),
-    // but division by zero is not.  The tiny floor preserves its priority.
-    const double safeDistance = max(distance, 1.0e-9);
-    switch (penalty) {
-        case Penalty::Linear:      return safeDistance;
-        case Penalty::Logarithmic: return max(log(safeDistance), 1.0e-9);
-        case Penalty::Squared:     return safeDistance * safeDistance;
-    }
-    return 1.0;
-}
-
-struct SignatureResult {
-    string algorithm;
-    string penalty;
-    vector<int> selectedItems;
-    double signatureValue = 0.0;
-    long long originalValue = 0;
-    long long selectedWeight = 0;
-    long long rankingChecks = 0;
-    double totalSelectedDistance = 0.0;
-};
-
-static SignatureResult signatureGreedy(
+static vector<pair<string, KnapsackResult>> runAlgorithms(
     const KnapsackInput& input,
-    const vector<LootPosition>& positions,
-    Penalty penalty) {
+    int buckets
+) {
+    vector<pair<string, KnapsackResult>> results;
+    results.emplace_back("traditionalDP", traditionalDP(input));
+    results.emplace_back("memoryDP", memoryDP(input));
+    results.emplace_back("hashDP", hashDP(input, buckets));
+    results.emplace_back("greedySort", greedySort(input));
+    results.emplace_back("greedyHeap", greedyHeap(input));
+    return results;
+}
 
-    struct Candidate {
-        int itemIndex;
-        int weight;
-        long long value;
-        double distance;
-        double adjustedValue;
-        double score;
-    };
-
-    vector<Candidate> candidates;
-    candidates.reserve(input.items.size());
-    for (const Item& item : input.items) {
-        const LootPosition& position = positions.at(static_cast<size_t>(item.index - 1));
-        const double distance = itemDistance(position);
-        const double adjusted = static_cast<double>(item.value) /
-                                distancePenalty(penalty, distance);
-        candidates.push_back({item.index, item.weight, item.value, distance,
-                              adjusted, adjusted / item.weight});
+static void validateAgreements(
+    const vector<pair<string, KnapsackResult>>& results
+) {
+    if (results.size() != 5) throw runtime_error("Expected five algorithms");
+    for (size_t i = 1; i <= 2; ++i) {
+        if (results[i].second.bestValue != results[0].second.bestValue)
+            throw runtime_error("Dynamic programming algorithms disagree");
     }
-
-    // Same value/weight priority idea as Task 2, but without rounding the
-    // distance-adjusted value into the project's integer Item representation.
-    stable_sort(candidates.begin(), candidates.end(),
-        [](const Candidate& a, const Candidate& b) {
-            if (a.score != b.score) return a.score > b.score;
-            return a.itemIndex < b.itemIndex;
-        });
-
-    SignatureResult result;
-    result.algorithm = "signatureGreedy";
-    result.penalty = penaltyName(penalty);
-    int remaining = input.capacity;
-    for (const Candidate& candidate : candidates) {
-        ++result.rankingChecks;
-        // Continue after an item that is too heavy; this makes the signature
-        // experiment useful for comparing feasible subsets.
-        if (candidate.weight > remaining || candidate.adjustedValue <= 0.0)
-            continue;
-        remaining -= candidate.weight;
-        result.selectedWeight += candidate.weight;
-        result.originalValue += candidate.value;
-        result.signatureValue += candidate.adjustedValue;
-        result.totalSelectedDistance += candidate.distance;
-        result.selectedItems.push_back(candidate.itemIndex);
-    }
-
-    sort(result.selectedItems.begin(), result.selectedItems.end());
-    return result;
+    if (results[3].second.bestValue != results[4].second.bestValue ||
+        results[3].second.selectedItems != results[4].second.selectedItems)
+        throw runtime_error("Greedy algorithms disagree");
 }
 
-static void writeHeader(ostream& out) {
-    out << "experiment,algorithm,distance_penalty,original_value,signature_value,"
-           "selected_weight,selected_count,ranking_checks,total_selected_distance,"
-           "selected_indices\n";
+static void printHeader(ostream& out) {
+    out << "case,lambda,mode,algorithm,capacity,raw_value,"
+           "adjusted_objective_exact,adjusted_objective_integer,selected_weight,"
+           "selected_count,sum_origin_distances,basic_ops,space_taken,selected_indices\n";
 }
 
-static void writeRow(ostream& out, const string& experiment,
-                     const string& algorithm, const string& penalty,
-                     long long originalValue, double signatureValue,
-                     long long selectedWeight, const vector<int>& selectedItems,
-                     long long rankingChecks, double totalSelectedDistance) {
-    out << experiment << ',' << algorithm << ',' << penalty << ','
-        << originalValue << ',' << fixed << setprecision(4) << signatureValue
-        << ',' << selectedWeight << ',' << selectedItems.size() << ','
-        << rankingChecks << ',' << setprecision(2) << totalSelectedDistance
-        << ',' << joined(selectedItems) << '\n';
-}
-
-static void writeBaselineRow(ostream& out, const string& algorithm,
-                             const KnapsackResult& selection,
-                             const KnapsackInput& input,
-                             const vector<LootPosition>& positions) {
+static void printRow(
+    ostream& out,
+    int prefix,
+    double lambda,
+    const string& mode,
+    const string& algorithm,
+    const KnapsackResult& result,
+    const KnapsackInput& original,
+    const DistanceAdjustedInput& adjusted
+) {
+    long long rawValue = 0;
+    long long integerAdjustedValue = 0;
     long long weight = 0;
-    for (int id : selection.selectedItems) {
-        if (id < 1 || static_cast<size_t>(id) > input.items.size())
-            throw runtime_error("Invalid selected index");
-        weight += input.items.at(static_cast<size_t>(id - 1)).weight;
+    double distanceSum = 0.0;
+    vector<bool> seen(original.items.size(), false);
+
+    for (int id : result.selectedItems) {
+        if (id < 1 || static_cast<size_t>(id) > original.items.size())
+            throw runtime_error("Invalid selected item index");
+        const size_t ix = static_cast<size_t>(id - 1);
+        if (seen[ix] || original.items[ix].index != id)
+            throw runtime_error("Repeated item or incorrect index ordering");
+        seen[ix] = true;
+        rawValue += original.items[ix].value;
+        integerAdjustedValue += adjusted.knapsack.items[ix].value;
+        weight += original.items[ix].weight;
+        distanceSum += adjusted.originDistances[ix];
     }
-    if (weight > input.capacity)
-        throw runtime_error("Selected subset exceeds capacity");
-    double totalSelectedDistance = 0.0;
-    for (int id : selection.selectedItems) {
-        totalSelectedDistance += itemDistance(
-            positions.at(static_cast<size_t>(id - 1)));
-    }
-    writeRow(out, "baseline", algorithm, "none", selection.bestValue,
-             static_cast<double>(selection.bestValue), weight,
-             selection.selectedItems, selection.basicOps,
-             totalSelectedDistance);
+    if (weight > original.capacity)
+        throw runtime_error("Selection exceeds knapsack capacity");
+    if (mode == "original" && result.bestValue != rawValue)
+        throw runtime_error("Original objective does not match the selected subset");
+    if (mode == "penalized" && result.bestValue != integerAdjustedValue)
+        throw runtime_error("Penalized objective does not match the selected subset");
+
+    // Exact evaluation uses the requested mathematical model, independently
+    // of the integer rounding needed by the pre-existing algorithms.
+    const double objectiveExact = static_cast<double>(rawValue) - lambda * distanceSum;
+    out << 'p' << setfill('0') << setw(2) << prefix << setfill(' ')
+        << ',' << fixed << setprecision(5) << lambda
+        << ',' << mode << ',' << algorithm << ',' << original.capacity
+        << ',' << rawValue << ',' << setprecision(6) << objectiveExact
+        << ',' << integerAdjustedValue << ',' << weight
+        << ',' << result.selectedItems.size()
+        << ',' << setprecision(3) << distanceSum
+        << ',' << result.basicOps << ',' << result.spaceTaken
+        << ',' << joinIndices(result.selectedItems) << '\n';
 }
 
-static void printSummary(const SignatureResult& result) {
-    cout << "distance_signature [" << result.penalty << "]"
-         << ": original value=" << result.originalValue
-         << ", signature value=" << fixed << setprecision(2)
-         << result.signatureValue << ", subset={" << joined(result.selectedItems)
-         << "}, selected-item distance=" << result.totalSelectedDistance << '\n';
-}
-
-int main(int argc, char** argv) {
-    if (argc < 2 || argc > 4) {
-        cerr << "Usage: ./signature_compare <prefix> [coordinate-file] "
-                "[csv-output-file]\n";
+int main(int argc, char* argv[]) {
+    if (argc < 3 || argc > 5) {
+        cerr << "Usage: ./signature_compare <prefix> <lambda> "
+                "[coordinate-file] [csv-output-file]\n";
         return 1;
     }
     try {
-        const string arg = argv[1];
-        size_t used = 0;
-        const int prefix = stoi(arg, &used);
-        if (used != arg.size() || prefix < 0)
+        size_t consumed = 0;
+        const string caseArg(argv[1]);
+        const int prefix = stoi(caseArg, &consumed);
+        if (consumed != caseArg.size() || prefix < 0)
             throw invalid_argument("Invalid prefix");
 
-        ostringstream defaultFile;
-        defaultFile << "signature_data/p" << setfill('0') << setw(2)
-                    << prefix << "_xy.txt";
-        const string coords = argc >= 3 ? argv[2] : defaultFile.str();
-        const KnapsackInput input = readInput(prefix);
-        const auto positions = readLootPositions(coords, input);
+        const string lambdaArg(argv[2]);
+        const double lambda = stod(lambdaArg, &consumed);
+        if (consumed != lambdaArg.size() || !isfinite(lambda) || lambda < 0.0)
+            throw invalid_argument("Invalid lambda");
+
+        ostringstream defaultCoords;
+        defaultCoords << "signature_data/p" << setfill('0')
+                      << setw(2) << prefix << "_xy.txt";
+        const string coords = argc >= 4 ? argv[3] : defaultCoords.str();
+
+        const KnapsackInput original = readInput(prefix);
+        const vector<LootPosition> positions = readLootPositions(coords, original);
+        const DistanceAdjustedInput adjusted = applyDistancePenalty(original, positions, lambda);
+        const int buckets = 1009; // Explicit and consistent for both runs.
+
+        // Hold both result sets in memory; never modify the original items.
+        const auto baselineResults = runAlgorithms(original, buckets);
+        const auto penalizedResults = runAlgorithms(adjusted.knapsack, buckets);
+        validateAgreements(baselineResults);
+        validateAgreements(penalizedResults);
+        if (lambda == 0.0) {
+            for (size_t i = 0; i < baselineResults.size(); ++i) {
+                if (baselineResults[i].second.bestValue != penalizedResults[i].second.bestValue ||
+                    baselineResults[i].second.selectedItems != penalizedResults[i].second.selectedItems)
+                    throw runtime_error("lambda=0 failed to reproduce baseline");
+            }
+        }
 
         ofstream file;
         ostream* output = &cout;
-        if (argc == 4) {
-            file.open(argv[3]);
-            if (!file)
-                throw runtime_error("Cannot open CSV output file: " + string(argv[3]));
+        if (argc == 5) {
+            file.open(argv[4]);
+            if (!file) throw runtime_error("Cannot open CSV output file");
             output = &file;
         }
 
-        writeHeader(*output);
-        writeBaselineRow(*output, "traditionalDP", traditionalDP(input), input, positions);
-        writeBaselineRow(*output, "memoryDP", memoryDP(input), input, positions);
-        writeBaselineRow(*output, "hashDP_k1009", hashDP(input, 1009), input, positions);
-        writeBaselineRow(*output, "greedySort", greedySort(input), input, positions);
-        writeBaselineRow(*output, "greedyHeap", greedyHeap(input), input, positions);
-
-        vector<SignatureResult> results;
-        for (Penalty penalty : {Penalty::Linear, Penalty::Logarithmic,
-                                Penalty::Squared}) {
-            results.push_back(signatureGreedy(input, positions, penalty));
-            const SignatureResult& result = results.back();
-            writeRow(*output, "distance_signature", result.algorithm,
-                     result.penalty, result.originalValue, result.signatureValue,
-                     result.selectedWeight, result.selectedItems,
-                     result.rankingChecks, result.totalSelectedDistance);
+        printHeader(*output);
+        for (size_t i = 0; i < baselineResults.size(); ++i) {
+            printRow(*output, prefix, lambda, "original",
+                     baselineResults[i].first, baselineResults[i].second,
+                     original, adjusted);
         }
-
-        if (argc == 4)
-            cout << "Wrote signature comparison CSV to " << argv[3] << '\n';
-        cout << "\nMuseum entrance distance-signature summary for p"
-             << setfill('0') << setw(2) << prefix << ":\n";
-        for (const SignatureResult& result : results) printSummary(result);
-    } catch (const exception& e) {
-        cerr << "Error: " << e.what() << '\n';
+        for (size_t i = 0; i < penalizedResults.size(); ++i) {
+            printRow(*output, prefix, lambda, "penalized",
+                     penalizedResults[i].first, penalizedResults[i].second,
+                     original, adjusted);
+        }
+        if (argc == 5) cerr << "Wrote comparison CSV to " << argv[4] << '\n';
+    } catch (const exception& error) {
+        cerr << "Error: " << error.what() << '\n';
         return 1;
     }
     return 0;
