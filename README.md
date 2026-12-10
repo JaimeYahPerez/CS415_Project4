@@ -1,1 +1,28 @@
 # CS415_Project4
+
+## Student Info
+
+Names: Jamie Yah-Parez, Jose Gallegos <br>
+Github Link: <br>
+
+## Collaboration and Resources
+
+jaime:  <br>
+
+Jose: I referended cpprefence and geeksforgeeks for info regarding basic implementations of the various greedy functions we worked on. For getting k-values that were prime for the hashing function, I used a Compoasso's website which has searchable and large prime numbers. <br>
+https://cppreference.com/ <br>
+https://www.geeksforgeeks.org/dsa/greedy-algorithms/ <br>
+http://compoasso.free.fr/primelistweb/page/prime/liste_online_en.php<br>
+
+## AI Usage
+
+Jaime 
+
+Jose: To further develop the signature project, I prompted GPT 5.6-Luna to help get more functionality out of the prototype. <br>
+https://chatgpt.com/share/e/6b1a28a5-dc80-83e8-bfcc-436fa69fcd50 <br> 
+
+Within searching up material regarding the project using Google Search, there was some info used that was generated with Google's AI search tools. Any generated responses used were towards further assiance in understanding how to call utlize functions from c++ libraries or visualizng dummy data on the various algorithm behaviors.
+I
+
+## Testing
+
