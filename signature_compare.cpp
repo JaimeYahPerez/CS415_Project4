@@ -61,8 +61,7 @@ struct SignatureResult {
     long long originalValue = 0;
     long long selectedWeight = 0;
     long long rankingChecks = 0;
-    RouteResult indexRoute;
-    RouteResult nearestRoute;
+    double totalSelectedDistance = 0.0;
 };
 
 static SignatureResult signatureGreedy(
@@ -74,6 +73,7 @@ static SignatureResult signatureGreedy(
         int itemIndex;
         int weight;
         long long value;
+        double distance;
         double adjustedValue;
         double score;
     };
@@ -85,8 +85,8 @@ static SignatureResult signatureGreedy(
         const double distance = itemDistance(position);
         const double adjusted = static_cast<double>(item.value) /
                                 distancePenalty(penalty, distance);
-        candidates.push_back({item.index, item.weight, item.value, adjusted,
-                              adjusted / item.weight});
+        candidates.push_back({item.index, item.weight, item.value, distance,
+                              adjusted, adjusted / item.weight});
     }
 
     // Same value/weight priority idea as Task 2, but without rounding the
@@ -111,37 +111,30 @@ static SignatureResult signatureGreedy(
         result.selectedWeight += candidate.weight;
         result.originalValue += candidate.value;
         result.signatureValue += candidate.adjustedValue;
+        result.totalSelectedDistance += candidate.distance;
         result.selectedItems.push_back(candidate.itemIndex);
     }
 
     sort(result.selectedItems.begin(), result.selectedItems.end());
-    result.indexRoute = routeInListedOrder(positions, result.selectedItems);
-    result.nearestRoute = nearestNeighborRoute(positions, result.selectedItems);
     return result;
 }
 
 static void writeHeader(ostream& out) {
     out << "experiment,algorithm,distance_penalty,original_value,signature_value,"
-           "selected_weight,selected_count,ranking_checks,index_route_distance,"
-           "nn_route_distance,nn_reduction_percent,selected_indices,nn_visit_order\n";
+           "selected_weight,selected_count,ranking_checks,total_selected_distance,"
+           "selected_indices\n";
 }
 
 static void writeRow(ostream& out, const string& experiment,
                      const string& algorithm, const string& penalty,
                      long long originalValue, double signatureValue,
                      long long selectedWeight, const vector<int>& selectedItems,
-                     long long rankingChecks, const RouteResult& indexRoute,
-                     const RouteResult& nearestRoute) {
-    const double pct = indexRoute.totalDistance > 0.0
-        ? 100.0 * (indexRoute.totalDistance - nearestRoute.totalDistance) /
-          indexRoute.totalDistance
-        : 0.0;
+                     long long rankingChecks, double totalSelectedDistance) {
     out << experiment << ',' << algorithm << ',' << penalty << ','
         << originalValue << ',' << fixed << setprecision(4) << signatureValue
         << ',' << selectedWeight << ',' << selectedItems.size() << ','
-        << rankingChecks << ',' << setprecision(2) << indexRoute.totalDistance
-        << ',' << nearestRoute.totalDistance << ',' << pct << ','
-        << joined(selectedItems) << ',' << joined(nearestRoute.visitOrder) << '\n';
+        << rankingChecks << ',' << setprecision(2) << totalSelectedDistance
+        << ',' << joined(selectedItems) << '\n';
 }
 
 static void writeBaselineRow(ostream& out, const string& algorithm,
@@ -156,12 +149,15 @@ static void writeBaselineRow(ostream& out, const string& algorithm,
     }
     if (weight > input.capacity)
         throw runtime_error("Selected subset exceeds capacity");
-    const auto indexRoute = routeInListedOrder(positions, selection.selectedItems);
-    const auto nearestRoute = nearestNeighborRoute(positions, selection.selectedItems);
+    double totalSelectedDistance = 0.0;
+    for (int id : selection.selectedItems) {
+        totalSelectedDistance += itemDistance(
+            positions.at(static_cast<size_t>(id - 1)));
+    }
     writeRow(out, "baseline", algorithm, "none", selection.bestValue,
              static_cast<double>(selection.bestValue), weight,
-             selection.selectedItems, selection.basicOps, indexRoute,
-             nearestRoute);
+             selection.selectedItems, selection.basicOps,
+             totalSelectedDistance);
 }
 
 static void printSummary(const SignatureResult& result) {
@@ -169,7 +165,7 @@ static void printSummary(const SignatureResult& result) {
          << ": original value=" << result.originalValue
          << ", signature value=" << fixed << setprecision(2)
          << result.signatureValue << ", subset={" << joined(result.selectedItems)
-         << "}, nearest route=" << result.nearestRoute.totalDistance << '\n';
+         << "}, selected-item distance=" << result.totalSelectedDistance << '\n';
 }
 
 int main(int argc, char** argv) {
@@ -216,8 +212,7 @@ int main(int argc, char** argv) {
             writeRow(*output, "distance_signature", result.algorithm,
                      result.penalty, result.originalValue, result.signatureValue,
                      result.selectedWeight, result.selectedItems,
-                     result.rankingChecks, result.indexRoute,
-                     result.nearestRoute);
+                     result.rankingChecks, result.totalSelectedDistance);
         }
 
         if (argc == 4)

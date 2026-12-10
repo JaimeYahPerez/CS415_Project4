@@ -1,0 +1,9 @@
+experiment,algorithm,distance_penalty,original_value,signature_value,selected_weight,selected_count,ranking_checks,total_selected_distance,selected_indices
+baseline,traditionalDP,none,380,380.0000,14,6,325,223.31,1|2|3|5|7|11
+baseline,memoryDP,none,380,380.0000,14,6,240,223.31,1|2|3|5|7|11
+baseline,hashDP_k1009,none,380,380.0000,14,6,338,223.31,1|2|3|5|7|11
+baseline,greedySort,none,380,380.0000,14,6,168,223.31,1|2|3|5|7|11
+baseline,greedyHeap,none,380,380.0000,14,6,120,223.31,1|2|3|5|7|11
+distance_signature,signatureGreedy,d,372,19.0465,14,7,12,281.77,1|3|5|7|8|9|11
+distance_signature,signatureGreedy,log(d),380,123.6161,14,6,12,223.31,1|2|3|5|7|11
+distance_signature,signatureGreedy,d^2,372,1.3335,14,7,12,281.77,1|3|5|7|8|9|11
