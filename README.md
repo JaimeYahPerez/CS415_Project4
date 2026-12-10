@@ -26,3 +26,29 @@ I
 
 ## Testing
 
+For the first portion of the project, please change the int hashValue to the optimal value we left commented (8000009) for any of the large value files such as p08.
+
+For running the Tasks 1 and 2:
+
+make clean
+
+make
+
+./p3 (# of your choice for the file)
+
+For running our signature project
+
+make clean
+
+make -f signature.mk clean_signature
+
+make -f signature.mk 
+
+./signature_compare (file numbers 00, 11-17) (lambda of choice as float)
+
+example
+
+./signature_compare 17 0.20
+
+
+
