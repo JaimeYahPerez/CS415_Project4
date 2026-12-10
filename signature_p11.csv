@@ -1,0 +1,9 @@
+experiment,algorithm,distance_penalty,original_value,signature_value,selected_weight,selected_count,ranking_checks,index_route_distance,nn_route_distance,nn_reduction_percent,selected_indices,nn_visit_order
+baseline,traditionalDP,none,1514,1514.0000,81,7,1901,1206.69,657.03,45.55,1|5|6|8|9|10|12,5|9|1|6|12|10|8
+baseline,memoryDP,none,1514,1514.0000,81,7,886,1206.69,657.03,45.55,1|5|6|8|9|10|12,5|9|1|6|12|10|8
+baseline,hashDP_k1009,none,1514,1514.0000,81,7,1174,1206.69,657.03,45.55,1|5|6|8|9|10|12,5|9|1|6|12|10|8
+baseline,greedySort,none,1514,1514.0000,81,7,173,1206.69,657.03,45.55,1|5|6|8|9|10|12,5|9|1|6|12|10|8
+baseline,greedyHeap,none,1514,1514.0000,81,7,140,1206.69,657.03,45.55,1|5|6|8|9|10|12,5|9|1|6|12|10|8
+distance_signature,signatureGreedy,d,1514,6.2973,81,7,12,1206.69,657.03,45.55,1|5|6|8|9|10|12,5|9|1|6|12|10|8
+distance_signature,signatureGreedy,log(d),1514,275.6276,81,7,12,1206.69,657.03,45.55,1|5|6|8|9|10|12,5|9|1|6|12|10|8
+distance_signature,signatureGreedy,d^2,1438,0.0280,80,7,12,1364.71,637.46,53.29,1|5|8|9|10|11|12,11|9|5|1|12|10|8

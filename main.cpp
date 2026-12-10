@@ -58,6 +58,7 @@ int main(int argc, char* argv[]) {
         KnapsackResult sortResult = greedySort(input);
         KnapsackResult heapResult = greedyHeap(input);
 
+        /*
         // Task 2a output
         cout << "\n(2a) Greedy Approach Optimal value: "
             << sortResult.bestValue << endl;
@@ -73,7 +74,7 @@ int main(int argc, char* argv[]) {
 
         cout << "(2a) Greedy Approach Total Basic Ops: "
             << sortResult.basicOps << endl;
-
+*/
         // Task 2b output
         cout << "\n(2b) Heap-based Greedy Approach Optimal value: "
             << heapResult.bestValue << endl;
@@ -90,7 +91,7 @@ int main(int argc, char* argv[]) {
         cout << "(2b) Heap-based Greedy Approach Total Basic Ops: "
             << heapResult.basicOps << endl;
 
-
+        /*
         cout << "Knapsack capacity = "
             << input.capacity << endl;
 
@@ -103,22 +104,25 @@ int main(int argc, char* argv[]) {
                 << ": Weight = " << item.weight
                 << ", Value = " << item.value
                 << endl;
-        }
+        }*/
 
         cout << endl;
 
-        KnapsackResult traditional = traditionalDP(input);
+        //int hashValue = 8000009;
+        /*
+        KnapsackResult traditional = traditionalDP(input);*/
         KnapsackResult memory = memoryDP(input);
-        KnapsackResult hash = hashDP(input, 1000003);
-        KnapsackResult biHash = binaryHashDP(input, 1000003);
+        //KnapsackResult hash = hashDP(input, hashValue);
+        //KnapsackResult biHash = binaryHashDP(input, hashValue);
+        /*
 
         displayResult("(1a)", "Traditional Dynamic Programming", traditional);
-        cout << endl;
+        cout << endl;*/
         displayResult("(1b)", "Memory-function Dyanmic Programming", memory);
         cout << endl;
-        displayResult("(1c)", "Space-efficient Dynamic Programming", hash);
-        cout << endl;
-        displayResult("Report Only:", "Space-efficient Binary Dynamic Programming", biHash);
+        //displayResult("(1c)", "Space-efficient Dynamic Programming", hash);
+        //cout << endl;
+        //displayResult("Report Only:", "Space-efficient Binary Dynamic Programming", biHash);
 
 
 
