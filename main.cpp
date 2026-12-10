@@ -28,7 +28,7 @@ void displayResult(const string task, const string& algorithmName, const Knapsac
 
     /*This I'm adding in for our report, let's make sure to comment it
     out before we turn it in!*/
-    cout << "Space Taken: " << result.spaceTaken << endl;
+    //cout << "Space Taken: " << result.spaceTaken << endl;
 
 
 }
@@ -54,10 +54,25 @@ int main(int argc, char* argv[]) {
         // Load problem data
         KnapsackInput input = readInput(prefix);
 
+        int hashValue = 25; // 8000009 is what we used for p08, please change the hash value to that when testing p08
+
+        KnapsackResult traditional = traditionalDP(input);
+        KnapsackResult memory = memoryDP(input);
+        KnapsackResult hash = hashDP(input, hashValue);
+        KnapsackResult biHash = binaryHashDP(input, hashValue);
         KnapsackResult sortResult = greedySort(input);
         KnapsackResult heapResult = greedyHeap(input);
 
-        /*
+
+        displayResult("(1a)", "Traditional Dynamic Programming", traditional);
+        cout << endl;
+        displayResult("(1b)", "Memory-function Dyanmic Programming", memory);
+        cout << endl;
+        displayResult("(1c)", "Space-efficient Dynamic Programming", hash);
+        cout << "(1c) Space-efficient Dynamic Programming Space Taken: " << hash.spaceTaken << endl;
+        cout << endl;
+
+
         // Task 2a output
         cout << "\n(2a) Greedy Approach Optimal value: "
             << sortResult.bestValue << endl;
@@ -73,7 +88,7 @@ int main(int argc, char* argv[]) {
 
         cout << "(2a) Greedy Approach Total Basic Ops: "
             << sortResult.basicOps << endl;
-*/
+
 // Task 2b output
         cout << "\n(2b) Heap-based Greedy Approach Optimal value: "
             << heapResult.bestValue << endl;
@@ -107,34 +122,12 @@ int main(int argc, char* argv[]) {
 
         cout << endl;
 
-        //int hashValue = 8000009;
-        /*
-        KnapsackResult traditional = traditionalDP(input);*/
-        KnapsackResult memory = memoryDP(input);
-        //KnapsackResult hash = hashDP(input, hashValue);
-        //KnapsackResult biHash = binaryHashDP(input, hashValue);
-        /*
+        
+        
+        
 
-        displayResult("(1a)", "Traditional Dynamic Programming", traditional);
-        cout << endl;*/
-        displayResult("(1b)", "Memory-function Dyanmic Programming", memory);
-        cout << endl;
-        //displayResult("(1c)", "Space-efficient Dynamic Programming", hash);
-        //cout << endl;
+        
         //displayResult("Report Only:", "Space-efficient Binary Dynamic Programming", biHash);
-
-
-
-
-
-
-        /*
-        KnapsackResult traditional = traditionalDP(input);
-        KnapsackResult memory = memoryDP(input);
-
-        displayResult("Task 1a: Traditional DP", traditional);
-        displayResult("Task 1b: Memory DP", memory);
-        */
     }
     catch (const exception& e) {
         cerr << "Error: " << e.what() << endl;
