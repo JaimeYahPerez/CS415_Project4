@@ -23,7 +23,8 @@ Jose: To further develop the signature project, I prompted GPT 5.6-Luna to help 
 https://chatgpt.com/share/e/6b1a28a5-dc80-83e8-bfcc-436fa69fcd50 <br> 
 
 Within searching up material regarding the project using Google Search, there was some info used that was generated with Google's AI search tools. Any generated responses used were towards further assiance in understanding how to call utlize functions from c++ libraries or visualizng dummy data on the various algorithm behaviors.
-I
+
+The main files surrounding the signature task that were generated with AI were the test data files p11-p18, including all files under the signature data folder. Additionally, files built with the assistance of ai include coordinates, distance_penalty, signature compare, and the bash and make files. Core files were specifically left untouched by ai during the signature task development.
 
 ## Testing
 
