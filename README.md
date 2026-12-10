@@ -3,11 +3,11 @@
 ## Student Info
 
 Names: Jamie Yah-Parez, Jose Gallegos <br>
-Github Link: <br>
+Github Link: https://github.com/JaimeYahPerez/CS415_Project4 <br>
 
 ## Collaboration and Resources
 
-jaime:  <br>
+jaime: I heavily refered to the implementations of the greedy algorithms we had covered in class for task 2. Regarding the signature task, I did research for an approach using ai. This is further discussed in AI Usage<br>
 
 Jose: I referended cpprefence and geeksforgeeks for info regarding basic implementations of the various greedy functions we worked on. For getting k-values that were prime for the hashing function, I used a Compoasso's website which has searchable and large prime numbers. <br>
 https://cppreference.com/ <br>
@@ -16,7 +16,8 @@ http://compoasso.free.fr/primelistweb/page/prime/liste_online_en.php<br>
 
 ## AI Usage
 
-Jaime 
+Jaime I prompted ChatGPT 5.6 Luna to get ideas to work with and begin development. After discussing with the professor about the validity of our approach, I further continued developments with GPT 5.6 Luna for the signature task. The usage of AI was limited to only the signature task.
+https://chatgpt.com/share/e/6b1a5c04-6460-83e8-bf8c-5d2e19c7c311 <br>
 
 Jose: To further develop the signature project, I prompted GPT 5.6-Luna to help get more functionality out of the prototype. <br>
 https://chatgpt.com/share/e/6b1a28a5-dc80-83e8-bfcc-436fa69fcd50 <br> 
